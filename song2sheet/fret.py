@@ -71,11 +71,21 @@ def local_cost(combo, w=W):
 
 
 def move_cost(a, b, w=W):
-    pa, _ = hand(a)
-    pb, _ = hand(b)
+    return _move_cost(hand(a)[0], hand(b)[0], w)
+
+
+def _move_cost(pa, pb, w):
     if pa is None or pb is None:
         return 0.0
     return w["move"] * abs(pa - pb)
+
+
+def _transition(previous, current, w):
+    # Each hand position is shared by an entire row or column.
+    left = [hand(p)[0] for p in previous]
+    right = [hand(c)[0] for c in current]
+    return np.array([[_move_cost(a, b, w)
+                      for a in left] for b in right])
 
 
 def assign(notes, tuning=TUNING, w=W):
@@ -86,7 +96,7 @@ def assign(notes, tuning=TUNING, w=W):
     back = []
     for t in range(1, len(groups)):
         prev, cur = options[t - 1], options[t]
-        trans = np.array([[move_cost(p, c, w) for p in prev] for c in cur])  # cur x prev
+        trans = _transition(prev, cur, w)
         tot = trans + cost[-1][None, :]
         back.append(tot.argmin(1))
         cost.append(tot.min(1) + np.array([local_cost(c, w) for c in cur]))
@@ -159,7 +169,7 @@ def assign_with_probs(notes, logp, alpha=1.0, tuning=TUNING, w=W, limit=60):
     cost = local[0]
     back = []
     for t in range(1, len(groups)):
-        trans = np.array([[move_cost(p, c, w) for p in options[t - 1]] for c in options[t]])
+        trans = _transition(options[t - 1], options[t], w)
         tot = trans + cost[None, :]
         back.append(tot.argmin(1))
         cost = tot.min(1) + local[t]
