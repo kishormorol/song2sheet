@@ -90,6 +90,8 @@ def _transition(previous, current, w):
 
 def assign(notes, tuning=TUNING, w=W):
     """notes: list of (onset, pitch). Returns list of (string, fret) or None per note."""
+    if not notes:
+        return []
     groups = group_chords(notes)
     options = [chord_options([notes[i][1] for i in g], tuning) for g in groups]
     cost = [np.array([local_cost(o, w) for o in options[0]])]
@@ -145,6 +147,8 @@ def to_ascii_tab(notes, frets, per_line=32):
 # --- v3: fuse an audio string classifier into the Viterbi search ----------
 def assign_with_probs(notes, logp, alpha=1.0, tuning=TUNING, w=W, limit=60):
     """logp: array (n_notes, 6) of log P(string | audio). alpha weighs audio vs hand effort."""
+    if not notes:
+        return []
     groups = group_chords(notes)
 
     def opt_cost(g, combo):

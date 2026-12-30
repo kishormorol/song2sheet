@@ -112,6 +112,11 @@ def test_out_of_range_notes_are_dropped_not_crashing():
     assert fret.assign([(0.0, 20)]) == [None]
 
 
+def test_empty_input_gives_an_empty_assignment():
+    assert fret.assign([]) == []
+    assert fret.assign_with_probs([], np.zeros((0, 6))) == []
+
+
 def test_ascii_tab_has_six_strings():
     notes = [(0.0, 40), (0.5, 45)]
     tab = fret.to_ascii_tab(notes, fret.assign(notes))
